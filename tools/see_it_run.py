@@ -5,9 +5,11 @@
 In Docker (python:3.13-slim with curl, limited to 4 CPUs) on a copy of the project:
 1. pip install -r requirements.txt, then tools/check.sh (unit tests, retries, both gates, a 14-day backfill through
    the scheduler, the tables against a direct run), timed.
-2. tools/full_backfill.sh: the whole 84-day backfill through the scheduler, timed, with every core and mart table
+2. REAL=1 tools/full_backfill.sh: the real postings (the Get on Board snapshot in snapshots/, 88 days) through the
+   scheduler, compared with a direct run on the same snapshot.
+3. tools/full_backfill.sh: the whole 84-day backfill through the scheduler, timed, with every core and mart table
    compared with a direct run of the pipeline on the same days.
-3. The Airflow UI on 127.0.0.1:13068: in Chrome the DAG page shows the runs.
+4. The Airflow UI on 127.0.0.1:13068: in Chrome the DAG page shows the runs.
 The container is removed at the end. Needs Docker, Playwright and Chrome. Exit code 1 when a check fails.
 """
 import pathlib
@@ -45,6 +47,7 @@ def main():
               " mkdir /w && cd /src && tar --exclude=./data --exclude=./site --exclude=./airflow-home -cf - . | tar --no-same-owner -xf - -C /w && cd /w"
               " && pip install -q -r requirements.txt 2>&1 | tail -1; python --version; python -m airflow version;"
               " echo '== check'; s=$(date +%s); bash tools/check.sh 2>&1; echo \"check exit $? in $(( $(date +%s) - s )) s\";"
+              " echo '== real'; REAL=1 bash tools/full_backfill.sh 2>&1; echo \"real exit $?\";"
               " echo '== full'; KEEP_UI=1 bash tools/full_backfill.sh 2>&1; echo \"full exit $?\"")
     started = subprocess.run(["docker", "run", "-d", "--name", LIVE, "--cpus=4", "-p", f"127.0.0.1:{PORT}:8080", "-v", f"{ROOT}:/src:ro",
                               "-v", "airflow-job-report-pip:/root/.cache/pip", "python:3.13-slim", "bash", "-c", script],
@@ -62,13 +65,25 @@ def main():
             time.sleep(10)
         print("     " + (re.search(r"Python \S+", said) or re.search(r"$", said)).group(0) + ", Airflow "
               + (re.search(r"^(\d+\.\d+\.\d+)\s*$", said, re.M) or re.search(r"()$", said)).group(1) + ", 4 CPUs")
-        check_part = said[said.find("== check"):said.find("== full")]
+        check_part = said[said.find("== check"):said.find("== real")]
         for line in re.findall(r"^(?:ok \d+ - |   ).*$", check_part, re.M):
             print("     " + line.strip()[:200])
         check("tools/check.sh passes", re.search(r"check exit 0", said) is not None,
               (re.search(r"all \d+ checks passed", said) or re.search(r"$", said)).group(0) + ", "
               + (re.search(r"check exit \d+ in (\d+ s)", said) or re.search(r"()$", said)).group(1)
               + ("" if "check exit 0" in said else "\n" + check_part[-2500:]))
+        real = said[said.find("== real"):said.find("== full")]
+        if "real exit 0" not in real:
+            print(real[-4000:])
+        for line in re.findall(r"^(?:real backfill:|task instances:|report runs:|week pages:|days without rows|report banner|rows |differing ).*$",
+                               real, re.M):
+            print("     real postings, " + line)
+        runs = re.search(r"real backfill: (\d+) of 88 runs succeeded in (\d+) s", real)
+        check("real postings (Get on Board snapshot), 88 days through the scheduler: 88 of 88 runs succeed",
+              runs is not None and runs.group(1) == "88", f"in {runs.group(2)} s" if runs else real[-2500:])
+        differing = re.findall(r"^differing (\S+) (\d+)", real, re.M)
+        check("real postings: every core and mart table equals a direct run on the same snapshot, and the report says real postings",
+              len(differing) == 8 and all(n == "0" for _, n in differing) and "report banner: real postings" in real)
         full = said[said.find("== full"):]
         if "full exit 0" not in full and "full backfill done" not in full:
             print(full[-4000:])

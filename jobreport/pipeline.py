@@ -18,7 +18,7 @@ from pathlib import Path
 
 import duckdb
 
-from . import sample
+from . import getonbrd, sample
 
 ROOT = Path(__file__).resolve().parent.parent
 SQL_DIR = ROOT / "sql"
@@ -56,13 +56,17 @@ def extract(day, source="sample", input_path=None, data_dir=None):
     """Lands one day of raw postings as a JSON Lines file and returns its path and row count.
 
     source "sample" makes synthetic postings; source "file" copies input_path,
-    which must already hold that day's postings in the raw format (README).
+    which must already hold that day's postings in the raw format (README);
+    source "getonbrd" takes the postings published that day from a Get on Board
+    snapshot (input_path, written by `python -m jobreport fetch-getonbrd`).
     """
     out = raw_file(day, source, data_dir)
     out.parent.mkdir(parents=True, exist_ok=True)
     tmp = out.with_suffix(".part")
-    if source == "sample":
-        rows = sample.postings_for(day)
+    if source in ("sample", "getonbrd"):
+        if source == "getonbrd" and not input_path:
+            raise ValueError("source 'getonbrd' needs input_path (a snapshot file)")
+        rows = sample.postings_for(day) if source == "sample" else getonbrd.postings_for(day, input_path)
         with open(tmp, "w", encoding="utf-8") as fh:
             for p in rows:
                 fh.write(json.dumps(p, ensure_ascii=False) + "\n")
@@ -184,7 +188,7 @@ def run_day(day, source="sample", input_path=None, data_dir=None):
     return counts
 
 
-def backfill(start, end, source="sample", data_dir=None):
+def backfill(start, end, source="sample", data_dir=None, input_path=None):
     """Extracts and loads every day from start to end (inclusive), then transforms and checks once.
     Re-running it gives the same tables, because each day's load replaces that day's rows."""
     from datetime import timedelta
@@ -192,7 +196,7 @@ def backfill(start, end, source="sample", data_dir=None):
     try:
         day, days = start, 0
         while day <= end:
-            extract(day, source, None, data_dir)
+            extract(day, source, input_path, data_dir)
             load(day, source, data_dir, con=con)
             day += timedelta(days=1)
             days += 1

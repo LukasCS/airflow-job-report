@@ -91,6 +91,19 @@ class GateTest(unittest.TestCase):
         with self.assertRaises(gates.GateFailed):
             gates.volume_gate(date(2026, 9, 14), 0, self.dir)
 
+    def test_a_small_source_can_allow_empty_days_and_skip_the_ratio(self):
+        self.assertIn("allows", gates.volume_gate(date(2026, 9, 14), 0, self.dir, allow_empty=True))
+        self.load_sample(date(2026, 9, 14), 14)
+        day = date(2026, 9, 28)
+        with self.assertRaises(gates.GateFailed):
+            gates.volume_gate(day, 5, self.dir)  # the sample's Mondays average far more than 5
+        self.assertIn("too few to compare", gates.volume_gate(day, 5, self.dir, min_average=1000))
+
+    def test_dag_params_for_real_postings(self):
+        dag = DagBag(dag_folder=str(ROOT / "dags")).dags["latam_job_report"]
+        self.assertEqual({k: dag.params[k] for k in ("snapshot", "allow_empty_days", "min_average_to_compare")},
+                         {"snapshot": None, "allow_empty_days": False, "min_average_to_compare": 0})
+
     def test_quality_gate_fails_on_a_posting_from_the_future(self):
         f = Path(self.dir) / "in.jsonl"
         f.write_text(json.dumps(posting(published_at="2026-12-01T10:00:00-03:00")) + "\n", encoding="utf-8")

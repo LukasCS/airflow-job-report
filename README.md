@@ -7,9 +7,16 @@ a bad day before it reaches the report.
 The pipeline code in `jobreport/`, `sql/` and `seeds/` is the same as in the LatAm Tech Job Report
 project; this project adds the DAG (`dags/latam_job_report.py`) and the gates (`jobreport/gates.py`).
 
-The job postings are **synthetic**: the job boards could not be reached when this was built, so
-`jobreport/sample.py` makes up postings in the raw format a job board would give. Nothing here describes
-the real job market. A real file can be loaded for a day by triggering a run with `{"input": "/path/file.jsonl"}`.
+Two kinds of postings go through it:
+
+- **Real postings** from [Get on Board](https://www.getonbrd.com), a tech job board for Latin America:
+  `snapshots/getonbrd-2026-12-11.jsonl` holds the 596 tech jobs open on 2026-12-11, read through its public API
+  (`python -m jobreport fetch-getonbrd --out <file>`). It keeps titles, companies, countries, salaries and the
+  board's skill tags, not the posting texts. A run gets them with `{"snapshot": "/path/getonbrd-....jsonl"}`.
+- A **synthetic sample**: `jobreport/sample.py` makes up postings in the same raw format, about 66 a day. It is
+  the default, and the tests and timings use it. Its numbers say nothing about the real job market.
+
+A real file can also be loaded for a day by triggering a run with `{"input": "/path/file.jsonl"}`.
 
 ## The DAG
 
@@ -19,7 +26,7 @@ extract -> volume_gate -> load -> transform -> quality_gate -> week_complete -> 
 
 | Task | What it does | On failure |
 |---|---|---|
-| extract | Writes the day's postings to `data/raw/<source>/<day>.jsonl` (sample, or the file given in the run's `input` param) | Retries 3 times, exponential backoff from 5 minutes |
+| extract | Writes the day's postings to `data/raw/<source>/<day>.jsonl` (sample, the Get on Board postings of that day from the run's `snapshot` param, or the file in its `input` param) | Retries 3 times, exponential backoff from 5 minutes |
 | volume_gate | Compares the day's row count with the average of the same weekday over the last 4 weeks loaded; allows 0.5 to 3 times | Fails at once, no retry; nothing is loaded |
 | load | Replaces that day's rows in `raw.postings` in one transaction | Retries |
 | transform | Rebuilds staging, core and mart tables from all raw rows | Retries |
@@ -35,6 +42,18 @@ and it can be cleared and run again once the data is fixed.
   logical date is the day it covers.
 - `max_active_runs=1`: the DuckDB file has one writer, and transform reads every day loaded so far.
 - `catchup=False`: past days are filled in on purpose, with a backfill.
+
+The volume gate was made for a steady source like the sample (about 66 postings a day). Get on Board lists
+a handful of new tech jobs a day and often none on a weekend, so with real postings an empty Sunday would
+fail the gate, and 3 postings after a weekday average of 6 would be "below half". Two run params handle a
+small source, and both are off by default: `allow_empty_days` lets a day without rows through both gates, and
+`min_average_to_compare` skips the ratio when the weekday average is below that number (20 for Get on Board:
+with so few rows the count swings by chance).
+
+```bash
+airflow backfill create --dag-id latam_job_report --from-date 2026-09-14 --to-date 2026-12-10 --max-active-runs 1 \
+  --dag-run-conf '{"snapshot": "'"$PWD"'/snapshots/getonbrd-2026-12-11.jsonl", "allow_empty_days": true, "min_average_to_compare": 20}'
+```
 
 ## Run it
 
@@ -77,7 +96,7 @@ On the machine it was built on (4 cores, Python 3.13, Airflow 3.4.0 with the Loc
 | Time for the last 77 of those days | 610 s, about 7.9 s per day (`tools/check.sh` was running at the same time for part of it) |
 | Reports published | 12 (the 12 Sundays); skipped on the other 72 days |
 | Tables after the backfill | Identical to running the pipeline directly on the same days: 5,571 raw rows, 5,213 postings, 74 rejected, 284 reposts, 17,770 skill links, 0 differing rows in every core and mart table |
-| Unit tests | 10, all passing |
+| Unit tests | 10, all passing (12 since the real-postings params) |
 | `tools/check.sh` | 8 checks passing (about 3 minutes, most of it the 14-day backfill: 102 s) |
 
 What `tools/check.sh` checks, with Airflow running for real:
@@ -103,6 +122,15 @@ Airflow UI in Chrome (5 of 5, with nothing else running on the laptop):
 | Reports published | 12, skipped on the other 72 days; 12 week pages |
 | Tables after the backfill | 5,571 raw rows, 5,213 postings, 74 rejected, 284 reposts, 17,770 skill links; 0 differing rows in all 4 core and 4 mart tables against a direct run |
 | `tools/check.sh` | 8 checks passing, 195 s (the 14-day backfill: 105 s) |
+
+Later the same day, with the real postings (`REAL=1 tools/full_backfill.sh`, run first by `see_it_run.py`, 7 of 7):
+
+| | |
+|---|---|
+| Backfill of 88 days (2026-09-14 to 2026-12-10) on the Get on Board snapshot | 88 of 88 runs succeeded in 836 s; 18 days without rows let through by `allow_empty_days` |
+| Tables after it | 0 differing rows in all 4 core and 4 mart tables against a direct run on the same snapshot; the report says "Real postings" |
+| The sample backfill right after it | 84 of 84 in 598 s, 7.1 s per day, 0 differing rows |
+| `tools/check.sh` | 8 checks passing, 253 s |
 
 Running it here found the `database is locked` failure described under "Run it": the 84-day backfill failed when
 it was created after the scheduler had started. Both scripts now create it first.

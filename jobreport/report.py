@@ -155,6 +155,16 @@ def _salary_chart(rows):
     return "".join(parts)
 
 
+def _banner(data):
+    if data.get("sources") == ["getonbrd"]:
+        return (f'<div class="banner"><b>Real postings</b> from <a href="https://www.getonbrd.com">Get on Board</a>, a tech job '
+                f'board for Latin America, read through its public API (postings up to {data["last_day"].strftime("%B %d, %Y")}). '
+                "Only jobs still open when they were read are listed, so earlier weeks show fewer postings than they had at the time. "
+                "Most postings are from Chilean companies. Skills come from the board's own tags and the job title.</div>")
+    return ('<div class="banner"><b>Synthetic data.</b> Every posting on this page was made up by the project\'s sample generator,\n'
+            "so the page can be built without network access. The numbers show what the pipeline does, not the real job market.</div>")
+
+
 def render(data, weeks):
     week = data["week_start"]
     t, last = data["this"], data["last"] or {}
@@ -193,8 +203,7 @@ def render(data, weeks):
 <body><main>
 <h1>LatAm Tech Job Report</h1>
 <p class="sub">Week of {week.strftime('%B %d, %Y')} (Monday to Sunday). Software jobs posted in 9 Latin American countries.</p>
-<div class="banner"><b>Synthetic data.</b> Every posting on this page was made up by the project's sample generator,
-so the page can be built without network access. The numbers show what the pipeline does, not the real job market.</div>
+{_banner(data)}
 <nav>Weeks: {nav}</nav>
 <h2>This week</h2>{tiles}
 <h2>Postings per week</h2>{_bar_chart(data['history'], week)}
@@ -230,11 +239,13 @@ def build(site_dir, data_dir=None, con=None):
         last_day = con.execute("SELECT max(run_date) FROM raw.postings").fetchone()[0]
         weeks = [r[0] for r in con.execute(
             "SELECT week_start FROM mart.weekly_overview WHERE week_start + 6 <= ? ORDER BY 1", [last_day]).fetchall()]
+        sources = [r[0] for r in con.execute("SELECT DISTINCT source FROM raw.postings ORDER BY 1").fetchall()]
         site = Path(site_dir)
         (site / "weeks").mkdir(parents=True, exist_ok=True)
         everything = {}
         for w in weeks:
             data = collect(con, w)
+            data["sources"], data["last_day"] = sources, last_day
             (site / "weeks" / f"{w.isoformat()}.html").write_text(render(data, weeks), encoding="utf-8")
             everything[w.isoformat()] = data
         if weeks:
