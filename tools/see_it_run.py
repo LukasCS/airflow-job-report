@@ -1,0 +1,104 @@
+"""Runs the DAG with real Airflow, the way the README says, and opens the Airflow UI in Chrome.
+
+    python tools/see_it_run.py
+
+In Docker (python:3.13-slim with curl, limited to 4 CPUs) on a copy of the project:
+1. pip install -r requirements.txt, then tools/check.sh (unit tests, retries, both gates, a 14-day backfill through
+   the scheduler, the tables against a direct run), timed.
+2. tools/full_backfill.sh: the whole 84-day backfill through the scheduler, timed, with every core and mart table
+   compared with a direct run of the pipeline on the same days.
+3. The Airflow UI on 127.0.0.1:13068: in Chrome the DAG page shows the runs.
+The container is removed at the end. Needs Docker, Playwright and Chrome. Exit code 1 when a check fails.
+"""
+import pathlib
+import re
+import subprocess
+import sys
+import time
+
+from playwright.sync_api import sync_playwright
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+LIVE = "airflow-job-report-see-it-run"
+PORT = 13068
+results = []
+
+
+def check(name, good, detail=""):
+    results.append(bool(good))
+    print(("ok   " if good else "FAIL ") + name, detail, flush=True)
+
+
+def logs():
+    ran = subprocess.run(["docker", "logs", LIVE], capture_output=True, timeout=60)
+    return ran.stdout.decode("utf-8", "replace") + ran.stderr.decode("utf-8", "replace")
+
+
+def running():
+    return subprocess.run(["docker", "inspect", "-f", "{{.State.Running}}", LIVE], capture_output=True, timeout=30).stdout.strip() == b"true"
+
+
+def main():
+    subprocess.run(["docker", "rm", "-f", LIVE], capture_output=True, timeout=60)
+    script = ("apt-get update -qq >/dev/null && apt-get install -y -qq curl >/dev/null 2>&1;"
+              " mkdir /w && cd /src && tar --exclude=./data --exclude=./site --exclude=./airflow-home -cf - . | tar --no-same-owner -xf - -C /w && cd /w"
+              " && pip install -q -r requirements.txt 2>&1 | tail -1; python --version; python -m airflow version;"
+              " echo '== check'; s=$(date +%s); bash tools/check.sh 2>&1; echo \"check exit $? in $(( $(date +%s) - s )) s\";"
+              " echo '== full'; KEEP_UI=1 bash tools/full_backfill.sh 2>&1; echo \"full exit $?\"")
+    started = subprocess.run(["docker", "run", "-d", "--name", LIVE, "--cpus=4", "-p", f"127.0.0.1:{PORT}:8080", "-v", f"{ROOT}:/src:ro",
+                              "-v", "airflow-job-report-pip:/root/.cache/pip", "python:3.13-slim", "bash", "-c", script],
+                             capture_output=True, timeout=300)
+    if started.returncode:
+        check("Airflow starts in Docker", False, started.stderr.decode(errors="replace")[-300:])
+        return 1
+    try:
+        said = ""
+        deadline = time.time() + 3 * 3600
+        while time.time() < deadline:
+            said = logs()
+            if "full backfill done" in said or "full exit" in said or not running():
+                break
+            time.sleep(10)
+        print("     " + (re.search(r"Python \S+", said) or re.search(r"$", said)).group(0) + ", Airflow "
+              + (re.search(r"^(\d+\.\d+\.\d+)\s*$", said, re.M) or re.search(r"()$", said)).group(1) + ", 4 CPUs")
+        check_part = said[said.find("== check"):said.find("== full")]
+        for line in re.findall(r"^(?:ok \d+ - |   ).*$", check_part, re.M):
+            print("     " + line.strip()[:200])
+        check("tools/check.sh passes", re.search(r"check exit 0", said) is not None,
+              (re.search(r"all \d+ checks passed", said) or re.search(r"$", said)).group(0) + ", "
+              + (re.search(r"check exit \d+ in (\d+ s)", said) or re.search(r"()$", said)).group(1)
+              + ("" if "check exit 0" in said else "\n" + check_part[-2500:]))
+        full = said[said.find("== full"):]
+        if "full exit 0" not in full and "full backfill done" not in full:
+            print(full[-4000:])
+        for line in re.findall(r"^(?:full backfill:|task instances:|report runs:|week pages:|rows |differing ).*$", full, re.M):
+            print("     " + line)
+        runs = re.search(r"full backfill: (\d+) of 84 runs succeeded in (\d+) s", full)
+        check("the 84-day backfill through the scheduler: 84 of 84 runs succeed", runs is not None and runs.group(1) == "84",
+              f"in {runs.group(2)} s, {int(runs.group(2)) / 84:.1f} s per day" if runs else full[-2500:])
+        differing = re.findall(r"^differing (\S+) (\d+)", full, re.M)
+        check("every core and mart table equals a direct run of the same 84 days", len(differing) == 8 and all(n == "0" for _, n in differing))
+
+        problems = []
+        with sync_playwright() as p:
+            browser = p.chromium.launch(channel="chrome", headless=True)
+            page = browser.new_page(viewport={"width": 1400, "height": 900})
+            page.on("pageerror", lambda e: problems.append(str(e)))
+            page.goto(f"http://127.0.0.1:{PORT}/dags/latam_job_report", timeout=60000)
+            page.wait_for_function("document.body.innerText.includes('latam_job_report')", timeout=60000)
+            page.wait_for_timeout(4000)
+            text = page.inner_text("body")
+            check("the Airflow UI shows the DAG in Chrome", "latam_job_report" in text, " ".join(text.split())[:200])
+            page.screenshot(path=ROOT / "docs" / "airflow-dag.png")
+            check("no script errors in the UI", not problems, "; ".join(problems)[:400])
+            browser.close()
+    finally:
+        subprocess.run(["docker", "rm", "-f", LIVE], capture_output=True, timeout=60)
+    print(sum(results), "of", len(results))
+    return 0 if all(results) else 1
+
+
+if __name__ == "__main__":
+    (ROOT / "docs").mkdir(exist_ok=True)
+    sys.exit(main())

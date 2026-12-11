@@ -1,0 +1,10 @@
+priority,role_family,pattern
+1,data science and ML,(?i)(machine learning|\bml\b|data scien|cientista de dados|científico de datos|\bai engineer|ingenier[oa] de ia)
+2,data engineering,(?i)(data engineer|engenheir[oa] de dados|ingenier[oa] de datos|analytics engineer|\betl\b)
+3,devops and SRE,(?i)(devops|\bsre\b|site reliability|platform engineer|cloud engineer|infra)
+4,mobile,(?i)(mobile|android|\bios\b|flutter|react native)
+5,QA,(?i)(\bqa\b|quality assurance|tester|test automation|automatización de pruebas)
+6,full stack,(?i)(full[ -]?stack)
+7,frontend,(?i)(front[ -]?end|\bui\b developer|react developer|angular)
+8,backend,(?i)(back[ -]?end|\bapi\b|python developer|java developer|golang|\.net|node(\.js)? developer|php)
+9,other software,(?i)(engineer|developer|desarrollador|desenvolvedor|programador|ingenier)

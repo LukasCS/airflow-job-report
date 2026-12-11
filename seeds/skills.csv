@@ -1,0 +1,39 @@
+skill,category,pattern
+Python,language,(?i)\bpython\b
+Java,language,(?i)\bjava\b
+JavaScript,language,(?i)\b(javascript|js)\b
+TypeScript,language,(?i)\btypescript\b
+Go,language,(?i)\b(golang|go lang)\b
+C#,language,(?i)(c#|\.net\b|dotnet)
+PHP,language,(?i)\bphp\b
+Kotlin,language,(?i)\bkotlin\b
+Swift,language,(?i)\bswift\b
+Ruby,language,(?i)\b(ruby|rails)\b
+Rust,language,(?i)\brust\b
+SQL,language,(?i)\bsql\b
+React,framework,(?i)\breact(\.js|js)?\b
+Angular,framework,(?i)\bangular\b
+Vue,framework,(?i)\bvue(\.js|js)?\b
+Node.js,framework,(?i)\bnode(\.js|js)?\b
+Django,framework,(?i)\bdjango\b
+FastAPI,framework,(?i)\bfastapi\b
+Spring,framework,(?i)\bspring( boot)?\b
+Laravel,framework,(?i)\blaravel\b
+Flutter,framework,(?i)\bflutter\b
+React Native,framework,(?i)\breact native\b
+jQuery,framework,(?i)\bjquery\b
+AWS,cloud,(?i)\b(aws|amazon web services)\b
+GCP,cloud,(?i)\b(gcp|google cloud)\b
+Azure,cloud,(?i)\bazure\b
+Docker,tool,(?i)\bdocker\b
+Kubernetes,tool,(?i)\b(kubernetes|k8s)\b
+Terraform,tool,(?i)\bterraform\b
+PostgreSQL,data,(?i)\b(postgres|postgresql)\b
+MongoDB,data,(?i)\bmongo(db)?\b
+Spark,data,(?i)\b(spark|pyspark)\b
+Airflow,data,(?i)\bairflow\b
+dbt,data,(?i)\bdbt\b
+Power BI,data,(?i)\bpower ?bi\b
+LLM,AI,(?i)\b(llm|llms|large language model|genai|generative ai|rag)\b
+PyTorch,AI,(?i)\bpytorch\b
+TensorFlow,AI,(?i)\btensorflow\b

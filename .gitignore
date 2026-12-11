@@ -1,0 +1,8 @@
+data/
+site/
+__pycache__/
+*.pyc
+.venv/
+*.part
+airflow-home/
+logs/
