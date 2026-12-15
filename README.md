@@ -18,6 +18,11 @@ Two kinds of postings go through it:
 
 A real file can also be loaded for a day by triggering a run with `{"input": "/path/file.jsonl"}`.
 
+**See it: https://lukascs.github.io/airflow-job-report/** (a recording of a real run on 2026-12-15: the checks, the real
+postings for 88 days and the 84-day backfill through the scheduler, each compared with a direct run, then the DAG in
+the Airflow UI and a report page it wrote, played back step by step. Airflow is a scheduler with its own database
+and cannot run on GitHub Pages; run it yourself with "Run it" below.)
+
 ## The DAG
 
 ```

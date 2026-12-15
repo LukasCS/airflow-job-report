@@ -12,10 +12,13 @@ In Docker (python:3.13-slim with curl, limited to 4 CPUs) on a copy of the proje
 4. The Airflow UI on 127.0.0.1:13068: in Chrome the DAG page shows the runs.
 The container is removed at the end. Needs Docker, Playwright and Chrome. Exit code 1 when a check fails.
 """
+import os
 import pathlib
 import re
+import shutil
 import subprocess
 import sys
+import tempfile
 import time
 
 from playwright.sync_api import sync_playwright
@@ -25,6 +28,7 @@ sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 LIVE = "airflow-job-report-see-it-run"
 PORT = 13068
 results = []
+RECORD = os.environ.get("RECORD_SHOTS")   # set by tools/record_run.py: the container log as it comes, and more pictures
 
 
 def check(name, good, detail=""):
@@ -57,9 +61,15 @@ def main():
         return 1
     try:
         said = ""
+        shown = 0
         deadline = time.time() + 3 * 3600
         while time.time() < deadline:
             said = logs()
+            if RECORD:
+                lines = said.splitlines()
+                for line in lines[shown:]:
+                    print("  | " + line[:300], flush=True)
+                shown = len(lines)
             if "full backfill done" in said or "full exit" in said or not running():
                 break
             time.sleep(10)
@@ -106,6 +116,28 @@ def main():
             text = page.inner_text("body")
             check("the Airflow UI shows the DAG in Chrome", "latam_job_report" in text, " ".join(text.split())[:200])
             page.screenshot(path=ROOT / "docs" / "airflow-dag.png")
+            if RECORD:
+                try:
+                    page.goto(f"http://127.0.0.1:{PORT}/dags/latam_job_report/runs", timeout=60000)
+                    page.wait_for_timeout(4000)
+                    page.screenshot(path=str(pathlib.Path(RECORD) / "airflow-runs.png"))
+                    print("     picture: the DAG's runs in the Airflow UI", flush=True)
+                except Exception as e:
+                    print(f"     picture of the runs failed: {e}", flush=True)
+                # The weekly report pages the DAG wrote, copied out of the container and opened from disk.
+                site = pathlib.Path(tempfile.mkdtemp(prefix="airflow-site-"))
+                # tools/full_backfill.sh writes the pages into its own mktemp folder; the newest one is the 84-day run.
+                found = subprocess.run(["docker", "exec", LIVE, "sh", "-c", "ls -dt /tmp/tmp.*/site | head -1"], capture_output=True, timeout=60)
+                where = found.stdout.decode().strip() or "/w/site"
+                subprocess.run(["docker", "cp", f"{LIVE}:{where}/.", str(site)], capture_output=True, timeout=120)
+                pages = sorted(site.rglob("*.html"))
+                print("     report pages copied from the container: " + str(len(pages)), flush=True)
+                if pages:
+                    first = next((x for x in pages if x.name == "index.html"), pages[-1])
+                    page.goto(first.as_uri())
+                    page.wait_for_timeout(500)
+                    page.screenshot(path=str(pathlib.Path(RECORD) / "report-page.png"), full_page=True)
+                shutil.rmtree(site, ignore_errors=True)
             check("no script errors in the UI", not problems, "; ".join(problems)[:400])
             browser.close()
     finally:

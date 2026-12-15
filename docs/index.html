@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Recorded run</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="replay.css">
+</head>
+<body>
+<main>
+  <h1 id="name">Recorded run</h1>
+  <p class="recorded" id="banner">Loading the recording...</p>
+  <p class="lead" id="summary"></p>
+
+  <section class="how">
+    <h2>Run it yourself</h2>
+    <pre id="how"></pre>
+  </section>
+
+  <div class="controls" role="group" aria-label="Replay controls">
+    <button id="first" title="Back to the start">|&lt;</button>
+    <button id="prev" title="Previous step">&lt; Step</button>
+    <button id="play" class="primary">Play</button>
+    <button id="next" title="Next step">Step &gt;</button>
+    <button id="last" title="Jump to the end">&gt;|</button>
+    <label>Speed <select id="speed"><option value="1">1x (real time)</option><option value="5">5x</option><option value="20" selected>20x</option><option value="100">100x</option></select></label>
+    <input id="seek" type="range" min="0" max="1000" value="0" aria-label="Position in the recording">
+    <span id="clock" class="mono">0.0 s</span>
+  </div>
+  <p class="mono step" id="step"></p>
+
+  <div class="grid">
+    <section>
+      <h2>What the run printed <small id="count"></small></h2>
+      <div id="log" class="log mono" aria-live="off"></div>
+    </section>
+    <section>
+      <h2>What was on the screen <small id="shotinfo"></small></h2>
+      <div class="shot"><img id="shot" alt=""></div>
+      <div id="thumbs" class="thumbs"></div>
+    </section>
+  </div>
+
+  <section>
+    <h2>Numbers, from the README</h2>
+    <div id="numbers"></div>
+  </section>
+  <section id="notes-box">
+    <h2>Notes</h2>
+    <div id="notes"></div>
+  </section>
+  <p class="lead">The source code, the README and the tests: <a id="repo" href="#">on GitHub</a>.
+    This page replays <code>recording/run.json</code>, written by <code>tools/record_run.py</code> while the run happened.</p>
+</main>
+<script src="replay.js"></script>
+</body>
+</html>

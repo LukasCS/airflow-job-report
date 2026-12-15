@@ -1,0 +1,36 @@
+:root { color-scheme: light; --bg:#f6f7f9; --fg:#1f2328; --dim:#59636e; --box:#fff; --line:#d1d9e0; --acc:#0969da; }
+* { box-sizing: border-box; }
+body { margin:0; background:var(--bg); color:var(--fg); font:15px/1.5 system-ui, "Segoe UI", sans-serif; }
+main { max-width: 1280px; margin: 0 auto; padding: 18px; }
+h1 { margin: 0 0 6px; font-size: 1.6rem; }
+h2 { font-size: 1rem; margin: 0 0 8px; }
+h2 small { color: var(--dim); font-weight: 400; }
+a { color: var(--acc); }
+.lead { color: var(--dim); }
+.mono, code, pre { font-family: ui-monospace, Consolas, monospace; font-size: 12.5px; }
+.recorded { background:#fff8c5; border:1px solid #d4a72c; border-radius: 6px; padding: 10px 12px; font-size: 15px; }
+section { background: var(--box); border:1px solid var(--line); border-radius: 6px; padding: 12px 14px; margin: 12px 0; min-width: 0; }
+.how pre { margin: 0; white-space: pre-wrap; }
+.controls { display:flex; flex-wrap: wrap; align-items:center; gap: 8px; position: sticky; top: 0; background: var(--bg); padding: 8px 0; z-index: 2; }
+.controls input[type=range] { flex: 1; min-width: 160px; }
+button { font: inherit; padding: 5px 12px; border:1px solid #bbb; border-radius: 6px; background:#fff; cursor:pointer; }
+button.primary { background: var(--acc); color:#fff; border-color: var(--acc); min-width: 80px; }
+select { font: inherit; padding: 3px; }
+.step { margin: 0; color: var(--dim); min-height: 1.5em; white-space: pre-wrap; }
+.grid { display:grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
+.grid section { margin: 0; }
+@media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
+.log { height: 560px; overflow:auto; background:#0d1117; color:#c9d1d9; border-radius: 6px; padding: 8px; white-space: pre-wrap; word-break: break-word; }
+.log div { padding: 0 2px; }
+.log div.now { background: #1f6feb55; }
+.log span.t { color:#6e7681; margin-right: 8px; }
+.log .ok { color:#7ee787; } .log .bad { color:#ff7b72; }
+.shot { min-height: 200px; display:flex; align-items:flex-start; justify-content:center; background:#eaeef2; border-radius: 6px; }
+.shot img { max-width: 100%; display:block; }
+.thumbs { display:flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.thumbs button { padding: 2px; border:2px solid transparent; background:#fff; }
+.thumbs button.on { border-color: var(--acc); }
+.thumbs button.later { opacity: .45; }
+.thumbs img { height: 54px; display:block; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+td, th { text-align:left; padding: 4px 8px; border-bottom:1px solid var(--line); vertical-align: top; }

@@ -1,0 +1,28 @@
+{
+ "name": "Airflow Job Report",
+ "repo": "https://github.com/LukasCS/airflow-job-report",
+ "where": "a Windows laptop (Intel Core Ultra 9 275HX; Airflow in the python:3.13-slim Docker image limited to 4 CPUs; headless Chrome)",
+ "why_recorded": "Airflow is a scheduler with a database and worker processes; GitHub Pages can only serve files, so this page shows a recorded run instead.",
+ "summary": "An Airflow DAG that runs the LATAM job-market pipeline once per day, with retries for passing failures, backfill of past days, and data-quality gates that stop a bad day from reaching the report. In this run tools/see_it_run.py starts one container and runs, in order: tools/check.sh (unit tests, retries, both gates, a 14-day backfill through the scheduler), the real Get on Board postings for 88 days through the scheduler, and the whole 84-day sample backfill, each compared table by table with a direct run of the pipeline. The lines that start with | are the container's own log as it came (read every 10 seconds). At the end Chrome opens the DAG in the Airflow UI and one of the weekly report pages the DAG wrote.",
+ "how_to_run": [
+  "git clone https://github.com/LukasCS/airflow-job-report && cd airflow-job-report",
+  "pip install -r requirements.txt",
+  "bash tools/check.sh                 # unit tests, retries, both gates, a 14-day backfill through the scheduler",
+  "bash tools/full_backfill.sh         # the whole 84-day backfill, compared with a direct run",
+  "python tools/see_it_run.py          # the run recorded here (Docker, Playwright, Chrome)",
+  "python tools/record_run.py --watch \"docs/*.png\" -- python tools/see_it_run.py   # record it again"
+ ],
+ "step_pattern": "^(ok|FAIL|\\d+ of \\d+|  \\| (ok \\d+|all \\d+ checks|check exit|== |real backfill|full backfill|differing))",
+ "numbers": [
+  ["What", "Result"],
+  ["Backfill of 84 days (2026-09-14 to 2026-12-06) through the scheduler", "84 of 84 runs succeeded; 588 task instances (7 per day), 0 retries"],
+  ["Tables after the backfill", "5,571 raw rows, 5,213 postings, 74 rejected, 284 reposts, 17,770 skill links; 0 differing rows in all 4 core and 4 mart tables against a direct run"],
+  ["Backfill of 88 days on the Get on Board snapshot (real postings)", "88 of 88 runs succeeded in 836 s"],
+  ["The sample backfill on the laptop", "84 of 84 in 598 s, 7.1 s per day, 0 differing rows"],
+  ["tools/check.sh", "8 checks passing"]
+ ],
+ "numbers_note": "From the README (runs of 2026-12-11 on the same laptop). This recorded run measured its own times; they are in its log.",
+ "notes": [
+  "The sample postings are made up by the pipeline's sample source; the real postings are the Get on Board snapshot in snapshots/."
+ ]
+}

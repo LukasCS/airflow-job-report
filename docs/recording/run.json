@@ -1,0 +1,507 @@
+{
+"started": "2026-12-15T18:57:24-03:00",
+"date": "2026-12-15",
+"machine": "Windows 11, Intel(R) Core(TM) Ultra 9 275HX",
+"command": "D:\\MastersPlan\\JobsAPP\\.venv\\Scripts\\python.exe tools\\see_it_run.py",
+"exit_code": 0,
+"duration_s": 1424.5,
+"lines": [
+{
+"t": 30.97,
+"text": "  | [notice] To update, run: pip install --upgrade pip"
+},
+{
+"t": 30.97,
+"text": "  | Python 3.13.18"
+},
+{
+"t": 30.97,
+"text": "  | 3.4.0"
+},
+{
+"t": 30.97,
+"text": "  | == check"
+},
+{
+"t": 30.97,
+"text": "  | ok 1 - unit tests: Ran 12 tests"
+},
+{
+"t": 41.09,
+"text": "  | ok 2 - Airflow database created and the DAG parses with no import errors"
+},
+{
+"t": 51.22,
+"text": "  |    extract=success:3 extract=up_for_retry:1 extract=up_for_retry:2 load=success:1 publish_report=skipped:0 quality_gate=success:1 transform=success:1 volume_gate=success:1 week_complete=success:1"
+},
+{
+"t": 51.22,
+"text": "  | ok 3 - flaky source: extract failed twice, succeeded on try 3, every check passed, Monday report skipped"
+},
+{
+"t": 71.54,
+"text": "  |    extract=failed:4 extract=up_for_retry:1 extract=up_for_retry:2 extract=up_for_retry:3 load=upstream_failed:0 publish_report=upstream_failed:0 quality_gate=upstream_failed:0 transform=upstream_failed:0 volume_gate=upstream_failed:0 week_complete=upstream_failed:0"
+},
+{
+"t": 71.54,
+"text": "  | ok 4 - source down: extract gave up after 4 tries and load did not run"
+},
+{
+"t": 81.66,
+"text": "  |    extract=success:1 load=success:1 publish_report=upstream_failed:0 quality_gate=failed:1 transform=success:1 volume_gate=success:1 week_complete=upstream_failed:0"
+},
+{
+"t": 81.66,
+"text": "  | ok 5 - future-dated posting: quality gate failed on its only try and the report did not run"
+},
+{
+"t": 91.78,
+"text": "  |    extract=success:1 load=upstream_failed:0 publish_report=upstream_failed:0 quality_gate=upstream_failed:0 transform=upstream_failed:0 volume_gate=failed:1 week_complete=upstream_failed:0"
+},
+{
+"t": 91.78,
+"text": "  | ok 6 - 1 posting on a Monday after Mondays with about 60: volume gate failed before loading"
+},
+{
+"t": 193.71,
+"text": "  | ok 7 - backfill of 2026-10-05 to 2026-10-18 through the scheduler: 14 of 14 runs succeeded in 105 s"
+},
+{
+"t": 193.71,
+"text": "  |    postings 893"
+},
+{
+"t": 193.71,
+"text": "  | ok 8 - backfilled tables equal a direct run of the same days; report published for the 2 full weeks"
+},
+{
+"t": 193.71,
+"text": "  | all 8 checks passed"
+},
+{
+"t": 203.84,
+"text": "  | check exit 0 in 170 s"
+},
+{
+"t": 203.84,
+"text": "  | == real"
+},
+{
+"t": 781.33,
+"text": "  | real backfill: 88 of 88 runs succeeded in 578 s"
+},
+{
+"t": 781.33,
+"text": "  | task instances: 616 ; retries: 0"
+},
+{
+"t": 781.33,
+"text": "  | report runs: 12 published, 76 skipped"
+},
+{
+"t": 781.33,
+"text": "  | week pages: 11"
+},
+{
+"t": 781.33,
+"text": "  | days without rows, let through by both gates: 18"
+},
+{
+"t": 781.33,
+"text": "  | report banner: real postings"
+},
+{
+"t": 781.33,
+"text": "  | rows raw.postings 389"
+},
+{
+"t": 781.33,
+"text": "  | rows core.postings 318"
+},
+{
+"t": 781.33,
+"text": "  | rows core.rejected 64"
+},
+{
+"t": 781.33,
+"text": "  | rows core.reposts 7"
+},
+{
+"t": 781.33,
+"text": "  | rows core.posting_skills 839"
+},
+{
+"t": 781.33,
+"text": "  | differing core.postings 0"
+},
+{
+"t": 781.33,
+"text": "  | differing core.rejected 0"
+},
+{
+"t": 781.33,
+"text": "  | differing core.reposts 0"
+},
+{
+"t": 781.33,
+"text": "  | differing core.posting_skills 0"
+},
+{
+"t": 781.33,
+"text": "  | differing mart.weekly_overview 0"
+},
+{
+"t": 781.33,
+"text": "  | differing mart.weekly_country 0"
+},
+{
+"t": 781.33,
+"text": "  | differing mart.weekly_skill 0"
+},
+{
+"t": 781.33,
+"text": "  | differing mart.weekly_salary 0"
+},
+{
+"t": 781.33,
+"text": "  | real backfill done"
+},
+{
+"t": 791.47,
+"text": "  | real exit 0"
+},
+{
+"t": 791.47,
+"text": "  | == full"
+},
+{
+"t": 1399.98,
+"text": "  | full backfill: 84 of 84 runs succeeded in 607 s"
+},
+{
+"t": 1399.98,
+"text": "  | task instances: 588 ; retries: 0"
+},
+{
+"t": 1399.98,
+"text": "  | report runs: 12 published, 72 skipped"
+},
+{
+"t": 1399.98,
+"text": "  | week pages: 12"
+},
+{
+"t": 1410.1,
+"text": "  | rows raw.postings 5571"
+},
+{
+"t": 1410.1,
+"text": "  | rows core.postings 5213"
+},
+{
+"t": 1410.1,
+"text": "  | rows core.rejected 74"
+},
+{
+"t": 1410.1,
+"text": "  | rows core.reposts 284"
+},
+{
+"t": 1410.1,
+"text": "  | rows core.posting_skills 17770"
+},
+{
+"t": 1410.1,
+"text": "  | differing core.postings 0"
+},
+{
+"t": 1410.1,
+"text": "  | differing core.rejected 0"
+},
+{
+"t": 1410.1,
+"text": "  | differing core.reposts 0"
+},
+{
+"t": 1410.1,
+"text": "  | differing core.posting_skills 0"
+},
+{
+"t": 1410.1,
+"text": "  | differing mart.weekly_overview 0"
+},
+{
+"t": 1410.1,
+"text": "  | differing mart.weekly_country 0"
+},
+{
+"t": 1410.1,
+"text": "  | differing mart.weekly_skill 0"
+},
+{
+"t": 1410.1,
+"text": "  | differing mart.weekly_salary 0"
+},
+{
+"t": 1410.1,
+"text": "  | full backfill done"
+},
+{
+"t": 1410.1,
+"text": "     Python 3.13.18, Airflow 3.4.0, 4 CPUs"
+},
+{
+"t": 1410.1,
+"text": "     ok 1 - unit tests: Ran 12 tests"
+},
+{
+"t": 1410.1,
+"text": "     ok 2 - Airflow database created and the DAG parses with no import errors"
+},
+{
+"t": 1410.1,
+"text": "     extract=success:3 extract=up_for_retry:1 extract=up_for_retry:2 load=success:1 publish_report=skipped:0 quality_gate=success:1 transform=success:1 volume_gate=success:1 week_complete=success:1"
+},
+{
+"t": 1410.1,
+"text": "     ok 3 - flaky source: extract failed twice, succeeded on try 3, every check passed, Monday report skipped"
+},
+{
+"t": 1410.1,
+"text": "     extract=failed:4 extract=up_for_retry:1 extract=up_for_retry:2 extract=up_for_retry:3 load=upstream_failed:0 publish_report=upstream_failed:0 quality_gate=upstream_failed:0 transform=upstream_failed:0"
+},
+{
+"t": 1410.1,
+"text": "     ok 4 - source down: extract gave up after 4 tries and load did not run"
+},
+{
+"t": 1410.1,
+"text": "     extract=success:1 load=success:1 publish_report=upstream_failed:0 quality_gate=failed:1 transform=success:1 volume_gate=success:1 week_complete=upstream_failed:0"
+},
+{
+"t": 1410.1,
+"text": "     ok 5 - future-dated posting: quality gate failed on its only try and the report did not run"
+},
+{
+"t": 1410.1,
+"text": "     extract=success:1 load=upstream_failed:0 publish_report=upstream_failed:0 quality_gate=upstream_failed:0 transform=upstream_failed:0 volume_gate=failed:1 week_complete=upstream_failed:0"
+},
+{
+"t": 1410.1,
+"text": "     ok 6 - 1 posting on a Monday after Mondays with about 60: volume gate failed before loading"
+},
+{
+"t": 1410.1,
+"text": "     ok 7 - backfill of 2026-10-05 to 2026-10-18 through the scheduler: 14 of 14 runs succeeded in 105 s"
+},
+{
+"t": 1410.1,
+"text": "     postings 893"
+},
+{
+"t": 1410.1,
+"text": "     ok 8 - backfilled tables equal a direct run of the same days; report published for the 2 full weeks"
+},
+{
+"t": 1410.1,
+"text": "ok   tools/check.sh passes all 8 checks passed, 170 s"
+},
+{
+"t": 1410.1,
+"text": "     real postings, real backfill: 88 of 88 runs succeeded in 578 s"
+},
+{
+"t": 1410.1,
+"text": "     real postings, task instances: 616 ; retries: 0"
+},
+{
+"t": 1410.1,
+"text": "     real postings, report runs: 12 published, 76 skipped"
+},
+{
+"t": 1410.1,
+"text": "     real postings, week pages: 11"
+},
+{
+"t": 1410.1,
+"text": "     real postings, days without rows, let through by both gates: 18"
+},
+{
+"t": 1410.1,
+"text": "     real postings, report banner: real postings"
+},
+{
+"t": 1410.1,
+"text": "     real postings, rows raw.postings 389"
+},
+{
+"t": 1410.1,
+"text": "     real postings, rows core.postings 318"
+},
+{
+"t": 1410.1,
+"text": "     real postings, rows core.rejected 64"
+},
+{
+"t": 1410.1,
+"text": "     real postings, rows core.reposts 7"
+},
+{
+"t": 1410.1,
+"text": "     real postings, rows core.posting_skills 839"
+},
+{
+"t": 1410.1,
+"text": "     real postings, differing core.postings 0"
+},
+{
+"t": 1410.1,
+"text": "     real postings, differing core.rejected 0"
+},
+{
+"t": 1410.1,
+"text": "     real postings, differing core.reposts 0"
+},
+{
+"t": 1410.1,
+"text": "     real postings, differing core.posting_skills 0"
+},
+{
+"t": 1410.1,
+"text": "     real postings, differing mart.weekly_overview 0"
+},
+{
+"t": 1410.1,
+"text": "     real postings, differing mart.weekly_country 0"
+},
+{
+"t": 1410.1,
+"text": "     real postings, differing mart.weekly_skill 0"
+},
+{
+"t": 1410.1,
+"text": "     real postings, differing mart.weekly_salary 0"
+},
+{
+"t": 1410.1,
+"text": "ok   real postings (Get on Board snapshot), 88 days through the scheduler: 88 of 88 runs succeed in 578 s"
+},
+{
+"t": 1410.1,
+"text": "ok   real postings: every core and mart table equals a direct run on the same snapshot, and the report says real postings "
+},
+{
+"t": 1410.1,
+"text": "     full backfill: 84 of 84 runs succeeded in 607 s"
+},
+{
+"t": 1410.1,
+"text": "     task instances: 588 ; retries: 0"
+},
+{
+"t": 1410.1,
+"text": "     report runs: 12 published, 72 skipped"
+},
+{
+"t": 1410.1,
+"text": "     week pages: 12"
+},
+{
+"t": 1410.1,
+"text": "     rows raw.postings 5571"
+},
+{
+"t": 1410.1,
+"text": "     rows core.postings 5213"
+},
+{
+"t": 1410.1,
+"text": "     rows core.rejected 74"
+},
+{
+"t": 1410.1,
+"text": "     rows core.reposts 284"
+},
+{
+"t": 1410.1,
+"text": "     rows core.posting_skills 17770"
+},
+{
+"t": 1410.1,
+"text": "     differing core.postings 0"
+},
+{
+"t": 1410.1,
+"text": "     differing core.rejected 0"
+},
+{
+"t": 1410.1,
+"text": "     differing core.reposts 0"
+},
+{
+"t": 1410.1,
+"text": "     differing core.posting_skills 0"
+},
+{
+"t": 1410.1,
+"text": "     differing mart.weekly_overview 0"
+},
+{
+"t": 1410.1,
+"text": "     differing mart.weekly_country 0"
+},
+{
+"t": 1410.1,
+"text": "     differing mart.weekly_skill 0"
+},
+{
+"t": 1410.1,
+"text": "     differing mart.weekly_salary 0"
+},
+{
+"t": 1410.1,
+"text": "ok   the 84-day backfill through the scheduler: 84 of 84 runs succeed in 607 s, 7.2 s per day"
+},
+{
+"t": 1410.1,
+"text": "ok   every core and mart table equals a direct run of the same 84 days "
+},
+{
+"t": 1415.84,
+"text": "ok   the Airflow UI shows the DAG in Chrome Dashboard Dags Assets Browse Admin Docs -03:00 User Dag latam_job_report Dag Run All Runs Trigger Add Filter 7.96s 3.98s extract volume_gate load transform quality_gate week_complete publish_report Da"
+},
+{
+"t": 1420.05,
+"text": "     picture: the DAG's runs in the Airflow UI"
+},
+{
+"t": 1420.3,
+"text": "     report pages copied from the container: 13"
+},
+{
+"t": 1421.01,
+"text": "ok   no script errors in the UI "
+},
+{
+"t": 1421.84,
+"text": "7 of 7"
+}
+],
+"shots": [
+{
+"t": 1415.9,
+"file": "shot-01.png",
+"source": "airflow-dag.png"
+},
+{
+"t": 1420.05,
+"file": "shot-02.png",
+"source": "airflow-runs.png"
+},
+{
+"t": 1421.01,
+"file": "shot-03.png",
+"source": "report-page.png"
+}
+]
+}
